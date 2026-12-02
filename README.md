@@ -1,4 +1,4 @@
-# WX3in1 Mini under Linux — CLI configurator & reverse-engineering notes
+# WX3in1 under Linux — CLI configurator & reverse-engineering notes
 
 The [Microsat WX3in1 Mini](http://www.microsat.com.pl/) APRS digipeater/weather station is
 configured with a Windows-only tool ("WX3in1 Mini Configurator"). This project is a

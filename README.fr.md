@@ -1,4 +1,4 @@
-# WX3in1 Mini sous Linux — configurateur en ligne de commande & notes de rétro-ingénierie
+# WX3in1 sous Linux — configurateur en ligne de commande & notes de rétro-ingénierie
 
 Le digipeater APRS / station météo [Microsat WX3in1 Mini](http://www.microsat.com.pl/)
 se configure avec un outil Windows uniquement (« WX3in1 Mini Configurator »). Ce projet
