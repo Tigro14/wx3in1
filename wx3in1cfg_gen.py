@@ -17,11 +17,12 @@ import re
 import struct
 import sys
 
-# blob offsets confirmed on a real v1.21 device
+# blob offsets confirmed on real devices (Mini v1.21, Plus 1.0 v1.41)
 OFF_CALL1, OFF_CALL2 = 14, 106
 OFF_LAT, OFF_LON = 29, 38
 OFF_PASSCODE, OFF_IS_SERVER, OFF_NTP = 123, 140, 501
-OFF_NETMODE, OFF_IP, OFF_GW, OFF_MASK, OFF_DNS = 533, 534, 538, 542, 546
+# (mode, ip, gw, mask, dns): Mini has a DHCP mode byte, Plus 1.0 is static-IP only
+NET_MINI, NET_PLUS = (533, 534, 538, 542, 546), (None, 533, 537, 541, 545)
 OFF_WWW_PASS, OFF_TEL_PASS = 1668, 1697
 
 
@@ -83,8 +84,12 @@ def main():
     args = ap.parse_args()
 
     b = bytearray(open(args.base, "rb").read())
-    if len(b) != 6144:
-        raise SystemExit("base blob must be exactly 6144 bytes")
+    if len(b) == 6144:
+        net = NET_MINI
+    elif len(b) == 2048:
+        net = NET_PLUS
+    else:
+        raise SystemExit("base blob must be 6144 bytes (Mini) or 2048 bytes (Plus 1.0)")
 
     if args.callsign:
         cs = args.callsign.upper()
@@ -108,20 +113,25 @@ def main():
     if args.telnet_pass:
         set_text(b, OFF_TEL_PASS, 10, args.telnet_pass, r"\S{1,10}")
 
+    if (args.www_pass or args.telnet_pass) and net is NET_PLUS:
+        raise SystemExit("www/telnet password offsets not yet confirmed for the Plus")
     mode = None
     if args.dhcp:
         mode = 1
     if args.static or args.ip or args.gw or args.mask or args.dns:
         mode = 0
-    if mode is not None:
-        b[OFF_NETMODE] = mode
-    if args.dhcp and (args.ip or args.gw or args.mask or args.dns):
-        raise SystemExit("--dhcp conflicts with static --ip/--gw/--mask/--dns")
-    for off, name in ((OFF_IP, "ip"), (OFF_GW, "gw"), (OFF_MASK, "mask"), (OFF_DNS, "dns")):
+    if mode is not None and net[0] is not None:
+        b[net[0]] = mode
+    if args.dhcp:
+        if net[0] is None:
+            raise SystemExit("this model (2048-byte blob) has no DHCP, use --ip/--gw/--mask/--dns")
+        if args.ip or args.gw or args.mask or args.dns:
+            raise SystemExit("--dhcp conflicts with static --ip/--gw/--mask/--dns")
+    for off, name in zip(net[1:], ("ip", "gw", "mask", "dns")):
         v = getattr(args, name)
         if v:
             b[off:off + 4] = ipaddress.IPv4Address(v).packed
-    if mode == 0 and not args.ip:
+    if mode == 0 and net[0] is not None and not args.ip:
         print("WARNING: static mode without --ip keeps the base blob's address",
               file=sys.stderr)
 

@@ -10,9 +10,9 @@ verified on real hardware (2026-12-01): 64-byte HID reports, no report id:
   flash write   : 0xFE, page u16le, 32 data bytes, u16le checksum; ACK 0xFE (firmware
                   .hash uploaded as-is, max 240KB; device reboots itself on success)
   info request  : 0xFB; response: 0xFB, u32le firmware version * 100 at byte 1
-Config = 192 pages x 32 bytes = 6144 bytes (EEPROM image).
-Device VID:PID = 0483:a04b. Put device in config mode: power off, plug USB, power on
-(PC/PACKET LED blinks).
+Config = EEPROM image, 32-byte pages: Mini 192 pages = 6144 bytes, WX3in1 Plus 1.0
+(0483:a04c) 64 pages = 2048 bytes, Plus 2.0 (0483:a124) also supported (unverified).
+Put device in config mode: power off, plug USB, power on (PC/PACKET LED blinks).
 
 usage:
   wx3in1ctl.py scan
@@ -74,7 +74,15 @@ class HidDevice:
             raise IOError(f"page {page}: bad ACK marker 0x{rep[0]:02x}")
 
     def read_config(self):
-        return b''.join(self.read_page(p) for p in range(NPAGES))
+        out = b''
+        for p in range(NPAGES):
+            try:
+                out += self.read_page(p)
+            except IOError as e:
+                if '0xaa' in str(e):  # end of this model's EEPROM (Plus=64 pages)
+                    return out
+                raise
+        return out
 
     def flash_version(self):
         self._frame(bytes([INFO]) + b'\x00' * 63)
@@ -99,9 +107,9 @@ class HidDevice:
                 progress(p + 1, npages)
 
     def write_config(self, blob):
-        if len(blob) != CONFIG_SIZE:
-            raise SystemExit(f"config must be exactly {CONFIG_SIZE} bytes, got {len(blob)}")
-        for p in range(NPAGES):
+        if len(blob) % PSIZE or not PSIZE <= len(blob) <= CONFIG_SIZE:
+            raise SystemExit(f"config must be a multiple of {PSIZE} bytes, max {CONFIG_SIZE}, got {len(blob)}")
+        for p in range(len(blob) // PSIZE):
             self.write_page(p, blob[p * PSIZE:(p + 1) * PSIZE])
 
 
@@ -116,7 +124,9 @@ def find_devices():
         except OSError:
             continue
         m = re.search(r'HID_ID=(\w+):(\w+):(\w+)', uev)
-        if m and int(m.group(2), 16) == VID and int(m.group(3), 16) == PID:
+        n = re.search(r'HID_NAME=(.*)', uev)
+        # match any Microsat device (Mini=a04b, Plus1.0=a04c, Plus2.0=a124)
+        if m and int(m.group(2), 16) == VID and n and 'Microsat' in n.group(1):
             out.append(f'/dev/hidraw{h[6:]}')
     return out
 
@@ -230,7 +240,7 @@ def cmd_read(args):
     blob = dev.read_config()
     out = args.output or 'wx3in1_config.bin'
     open(out, 'wb').write(blob)
-    print(f"read {CONFIG_SIZE} bytes -> {out}")
+    print(f"read {len(blob)} bytes -> {out}")
     if args.verify:
         if dev.read_config() != blob:
             raise SystemExit("verify FAILED: second read differs")
@@ -273,11 +283,11 @@ def cmd_write(args):
     blob = _fixsum(open(args.file, 'rb').read())
     dev = open_device()
     dev.write_config(blob)
-    print(f"wrote {CONFIG_SIZE} bytes")
+    print(f"wrote {len(blob)} bytes")
     if args.verify:
         rb = dev.read_config()
         if rb != blob:
-            for i in range(CONFIG_SIZE):
+            for i in range(len(blob)):
                 if rb[i] != blob[i]:
                     raise SystemExit(f"verify FAILED at offset {i}: device has {rb[i]:#02x} "
                                      f"(first diff near page {i // PSIZE})")
