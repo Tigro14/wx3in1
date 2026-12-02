@@ -8,13 +8,14 @@ complètes de rétro-ingénierie sur le protocole, le firmware et la configurati
 validées sur matériel réel.
 
 Tout ce qui suit a été obtenu par analyse statique de `WX3in1 Mini Configurator.exe`
-v1.21 (pefile + capstone), puis **vérifié sur un appareil réel**.
+v1.21 (pefile + capstone), puis **vérifié sur un appareil réel**. Les outils supportent
+aussi le plus ancien **WX3in1 Plus 1.0** — voir la section compatibilité en fin de page.
 
 ## Utilisation
 
 ```
 python3 wx3in1ctl.py scan                      # liste les appareils WX3in1
-python3 wx3in1ctl.py read -o cfg.bin --verify  # lit les 6144 octets d'EEPROM config
+python3 wx3in1ctl.py read -o cfg.bin --verify  # lit l'EEPROM config (6144 o Mini / 2048 o Plus 1.0)
 python3 wx3in1ctl.py write cfg.bin --verify    # les réécrit (checksum d'en-tête corrigé automatiquement)
 python3 wx3in1ctl.py fwver                     # version du firmware (mode config uniquement)
 python3 wx3in1ctl.py upload fw.hash            # flash du firmware (pages 0xFE)
@@ -116,6 +117,37 @@ un bail DHCP et se retrouve dans la liste du routeur / via `nmap -sn` (nom mDNS
 `wx3in1mini`). Les champs statiques sont des leurres tant que @533 vaut 1. Vérifié
 fonctionnel : ping + telnet (port 23) + WWW (port 80).
 
+## Compatibilité WX3in1 Plus 1.0
+
+Vérifié sur un vrai WX3in1 **Plus 1.0** avec le firmware **v1.41** (dernière version
+officielle, 2013). Il s'agit du Plus 1.0 discontinued, *pas* du Plus 2.0 plus récent.
+
+- En mode config, l'appareil s'énumère en USB `0483:A04C` « Microsat WX3in1 Digipeater
+  (HID Bootloader) » ; `scan`/`read`/`write`/`fwver` fonctionnent sans changement
+  (détection automatique). Les exemplaires vendus avant janvier 2013 s'énumèrent en
+  modem série CDC-ACM — non pris en charge par ces outils.
+- Le protocole HID est identique octet pour octet. Vérifié sur l'appareil : `0xFC`,
+  `0xFD`, `0xFB`. Le flash (`0xFE`) n'a pas été testé sur le Plus — et est inutile :
+  le package officiel v1.41 fournit déjà le firmware en clair
+  (`wx3in1plus_firmware_v141.hash`, 155 648 o, md5 `064df124585fcf030e6f690128fa88f5`),
+  sans extraction depuis l'EXE.
+- L'EEPROM de configuration fait **2048 octets** (64 pages ; au-delà l'appareil répond
+  `0xAA` et `read` s'arrête tout seul). La règle de checksum d'en-tête est identique et
+  `wx3in1cfg_gen.py` détecte la taille du blob tout seul.
+- Offsets de champs communs : indicatif 14/106, latitude 29, longitude 38, passcode
+  APRS-IS 123, serveur APRS-IS 140. Différences notables : le Plus 1.0 n'a **pas de
+  DHCP** (IP statique uniquement) et son bloc réseau est décalé d'un octet : IP @533,
+  passerelle @537, masque @541, DNS @545. `--dhcp` est refusé sur les blobs de 2048 o ;
+  `--ip/--gw/--mask/--dns` fonctionnent. Les offsets des mots de passe WWW/telnet
+  diffèrent (non cartographiés).
+- Son interface d'administration WWW diffère de celle du Mini : seules `/` et
+  `/radio.shtml` répondent.
+- Chaîne complète vérifiée : IP statique corrigée avec le générateur, écriture par USB,
+  redémarrage sans USB → l'appareil démarre et fonctionne normalement (ping + telnet :23
+  + WWW :80 accessibles).
+- Le **WX3in1 Plus 2.0** (USB `0483:A124`, firmware embarqué dans son EXE comme celui du
+  Mini) semble de même conception mais n'a pas été testé ici.
+
 ## Fichiers
 
 | Fichier | Description |
@@ -124,7 +156,6 @@ fonctionnel : ping + telnet (port 23) + WWW (port 80).
 | `wx3in1fw_extract.py` | extrait le firmware de l'EXE officiel du configurateur |
 | `wx3in1cfg_gen.py` | génère un blob de config depuis des options CLI (checksum automatique) |
 | `config_example.bin` | exemple anonymisé de config (6144 o, indicatif et mots de passe fictifs) |
-| `NOTES.md` | journal de debug complet (FR), y compris les phases ratées |
 
 Les binaires propriétaires (EXE du configurateur, manuels, blobs firmware `.hash`) sont
 © Microsat et ne sont pas redistribués ici — téléchargez-les sur le site de Microsat et
