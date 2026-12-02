@@ -139,6 +139,10 @@ def open_device():
         raise SystemExit(f"No WX3in1 Mini (vid {VID:04x} pid {PID:04x}) found. "
                          "Is it in config mode (USB plugged while powering up, PC/PACKET LED blinking)? "
                          "If permission is denied, add a udev rule or run as root.")
+    if len(devs) > 1:
+        raise SystemExit("multiple Microsat devices found:\n  " + "\n  ".join(devs) +
+                         "\nleave only one in config mode")
+    print(f"using {devs[0]}")
     return HidDevice(devs[0])
 
 
