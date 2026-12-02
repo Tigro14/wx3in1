@@ -6,7 +6,7 @@ verified on real hardware (2026-12-01): 64-byte HID reports, no report id:
   read  request : 0xFC, page u16le
   read  response: 0xFC, page u16le, 32 data bytes, u16le checksum (sum of 32 data bytes)
   write request : 0xFD, page u16le, 32 data bytes, u16le checksum
-  write ACK     : 0xFD in byte 1
+  write ACK     : 0xFD in byte 0
   flash write   : 0xFE, page u16le, 32 data bytes, u16le checksum; ACK 0xFE (firmware
                   .hash uploaded as-is, max 240KB; device reboots itself on success)
   info request  : 0xFB; response: 0xFB, u32le firmware version * 100 at byte 1
