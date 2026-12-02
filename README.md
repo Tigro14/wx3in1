@@ -1,7 +1,8 @@
 # WX3in1 under Linux — CLI configurator & reverse-engineering notes
 
-The [Microsat WX3in1 Mini](http://www.microsat.com.pl/) APRS digipeater/weather station is
-configured with a Windows-only tool ("WX3in1 Mini Configurator"). This project is a
+The [Microsat WX3in1](http://www.microsat.com.pl/) APRS digipeater/weather station —
+Mini, Plus 1.0 and Plus 2.0 — is configured with Windows-only tools
+("WX3in1 Mini Configurator", "WX3in1 Plus Configurator"). This project is a
 **Linux CLI replacement** (`wx3in1ctl.py`, Python 3 stdlib only, talks to `/dev/hidraw`)
 plus fully reverse-engineered protocol/firmware/config notes, validated on real hardware.
 
@@ -141,7 +142,7 @@ version, 2013). This is the discontinued Plus 1.0, *not* the newer Plus 2.0.
 - **WX3in1 Plus 2.0** (USB `0483:A124`, firmware embedded in its configurator EXE
   like the Mini's) looks like the same design but is untested here.
 
-🇫🇷 [Version française](README.fr.md)
+🇫🇷 [Version française](README.fr.md) · 🇵🇱 [Wersja polska](README.pl.md)
 
 ## Files
 

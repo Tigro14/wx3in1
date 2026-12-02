@@ -1,7 +1,8 @@
 # WX3in1 sous Linux — configurateur en ligne de commande & notes de rétro-ingénierie
 
-Le digipeater APRS / station météo [Microsat WX3in1 Mini](http://www.microsat.com.pl/)
-se configure avec un outil Windows uniquement (« WX3in1 Mini Configurator »). Ce projet
+Le digipeater APRS / station météo [Microsat WX3in1](http://www.microsat.com.pl/) —
+Mini, Plus 1.0 et Plus 2.0 — se configure avec des outils Windows uniquement
+(« WX3in1 Mini Configurator », « WX3in1 Plus Configurator »). Ce projet
 est un **équivalent en ligne de commande pour Linux** (`wx3in1ctl.py`, bibliothèque
 standard Python 3 uniquement, accès direct à `/dev/hidraw`), accompagné de notes
 complètes de rétro-ingénierie sur le protocole, le firmware et la configuration,
@@ -148,6 +149,8 @@ officielle, 2013). Il s'agit du Plus 1.0 discontinued, *pas* du Plus 2.0 plus r�
   + WWW :80 accessibles).
 - Le **WX3in1 Plus 2.0** (USB `0483:A124`, firmware embarqué dans son EXE comme celui du
   Mini) semble de même conception mais n'a pas été testé ici.
+
+🇬🇧 [English version](README.md) · 🇵🇱 [Wersja polska](README.pl.md)
 
 ## Fichiers
 
