@@ -243,6 +243,7 @@ def cmd_upload(args):
             print(f"\rpage {done}/{total}", end='', flush=True)
     dev.upload_firmware(blob, progress=prog)
     print("\nFirmware upgrade success (device reboots)")
+    print("if the firmware version changed, write the config again: wx3in1ctl.py write cfg.bin --verify (manual §10.3)")
     return 0
 
 
