@@ -176,3 +176,7 @@ https://microsat.com.pl/product_info.php?products_id=62
 
 Projekt nieoficjalny, niepowiązany z firmą Microsat. Microsat jest znakiem towarowym
 swojego właściciela.
+
+Kod źródłowy i dokumentacja w tym repozytorium są na licencji MIT
+(zobacz [LICENSE](LICENSE)). Pliki własnościowe Microsat (EXE konfiguratora,
+podręczniki, bloby firmware `.hash`) nie są objęte tą licencją.

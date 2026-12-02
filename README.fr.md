@@ -174,3 +174,8 @@ https://microsat.com.pl/product_info.php?products_id=62
 ## Mentions légales
 
 Projet non officiel, sans lien avec Microsat. Microsat est une marque de son propriétaire.
+
+Le code source et la documentation de ce dépôt sont sous licence MIT
+(voir [LICENSE](LICENSE)). Les fichiers propriétaires de Microsat (EXE du
+configurateur, manuels, blobs firmware `.hash`) ne sont pas couverts par
+cette licence.

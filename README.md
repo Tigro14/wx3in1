@@ -166,3 +166,7 @@ https://microsat.com.pl/product_info.php?products_id=62
 ## Legal
 
 Unofficial project, not affiliated with Microsat. Microsat is a trademark of its owner.
+
+Source code and documentation in this repository are licensed under the MIT
+License (see [LICENSE](LICENSE)). Microsat's proprietary files (configurator
+EXE, manuals, firmware `.hash` blobs) are not covered by this license.
