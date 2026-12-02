@@ -17,6 +17,8 @@ import re
 import struct
 import sys
 
+from wx3in1ctl import _fixsum
+
 # blob offsets confirmed on real devices (Mini v1.21, Plus 1.0 v1.41)
 OFF_CALL1, OFF_CALL2 = 14, 106
 OFF_LAT, OFF_LON = 29, 38
@@ -24,10 +26,6 @@ OFF_PASSCODE, OFF_IS_SERVER, OFF_NTP = 123, 140, 501
 # (mode, ip, gw, mask, dns): Mini has a DHCP mode byte, Plus 1.0 is static-IP only
 NET_MINI, NET_PLUS = (533, 534, 538, 542, 546), (None, 533, 537, 541, 545)
 OFF_WWW_PASS, OFF_TEL_PASS = 1668, 1697
-
-
-def fixsum(b):
-    b[0:2] = struct.pack("<H", sum(b[4:]) & 0xFFFF)
 
 
 def set_text(b, off, size, value, pattern):
@@ -148,7 +146,7 @@ def main():
         print("WARNING: static mode without --ip keeps the base blob's address",
               file=sys.stderr)
 
-    fixsum(b)
+    b = bytearray(_fixsum(b))  # same header-checksum rule as `write` uses
     open(args.output, "wb").write(b)
     print(f"{args.output}: written, checksum now {struct.unpack_from('<H', b, 0)[0]:#06x}")
 
