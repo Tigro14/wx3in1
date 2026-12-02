@@ -126,6 +126,12 @@ Vendor binaries (configurator EXE, manuals, firmware `.hash` blobs) are © Micro
 are not redistributed here — download them from Microsat's site and run them through
 `wx3in1fw_extract.py` (reference md5 given in the Firmware section for verification).
 
+## Acknowledgements
+
+Thanks to Microsat (design: Mateusz Płociński SQ3PLX) for the quality of this
+well-designed and long-supported device. Official WX3in1 Mini product page:
+https://microsat.com.pl/product_info.php?products_id=62
+
 ## Legal
 
 Unofficial project, not affiliated with Microsat. Microsat is a trademark of its owner.
