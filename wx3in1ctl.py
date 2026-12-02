@@ -209,6 +209,11 @@ def cmd_selftest(_):
     open(tmp, 'wb').write(b'F1XXX\0abc')
     cmd_put(argparse.Namespace(file=tmp, offset=0, value='F1AB'))
     assert open(tmp, 'rb').read() == b'F1AB\0\0abc', "put left stale field tail"
+    try:
+        cmd_puti(argparse.Namespace(file=tmp, offset=999, value=1, width=16))
+        raise AssertionError("out-of-bounds puti accepted")
+    except SystemExit:
+        pass
     os.remove(tmp)
     print("selftest OK")
     return 0
@@ -328,7 +333,7 @@ def cmd_put(args):
     blob = bytearray(open(args.file, 'rb').read())
     val = args.value.encode('ascii')
     end = args.offset + len(val)
-    if end > len(blob):
+    if args.offset < 0 or end > len(blob):
         raise SystemExit("value does not fit in blob")
     old = blob.find(b'\0', args.offset)  # clear old field tail so shorter values don't leave stale chars
     blob[args.offset:end] = val
@@ -342,6 +347,8 @@ def cmd_put(args):
 def cmd_puti(args):
     blob = bytearray(open(args.file, 'rb').read())
     fmt = {8: '<B', 16: '<H', 32: '<I'}[args.width]
+    if args.offset < 0 or args.offset + args.width // 8 > len(blob):
+        raise SystemExit("value does not fit in blob")
     blob[args.offset:args.offset + args.width // 8] = struct.pack(fmt, args.value)
     open(args.file, 'wb').write(blob)
     print(f"set {args.width}-bit int at {args.offset} = {args.value} in {args.file}")
