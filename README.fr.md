@@ -21,7 +21,26 @@ python3 wx3in1ctl.py upload fw.hash            # flash du firmware (pages 0xFE)
 python3 wx3in1ctl.py dump cfg.bin --strings    # champs lisibles
 python3 wx3in1ctl.py raw 0xfb 0                # envoie n'importe quelle commande brute
 python3 wx3in1fw_extract.py "WX3in1 Mini Configurator.exe"  # extrait le firmware de l'EXE
+python3 wx3in1cfg_gen.py -b base.bin -o new.bin ...          # génère un blob de config
 ```
+
+### Générer un blob de configuration
+
+Partez d'un blob lu sur l'appareil (tous les champs non listés restent intacts) :
+
+```
+python3 wx3in1ctl.py read -o base.bin
+python3 wx3in1cfg_gen.py -b base.bin -o new.bin \
+    --callsign F1ABC --lat 49.1458 --lon -0.2265 \
+    --passcode 12345 --dhcp
+python3 wx3in1ctl.py write new.bin --verify
+```
+
+`--lat/--lon` acceptent les degrés décimaux (convertis automatiquement) ou le format
+APRS natif `DDMM.MM` (`4908.75N`). `--static --ip A --gw B --mask C --dns D` bascule
+en IP statique au lieu de `--dhcp`. Le checksum d'en-tête est recalculé automatiquement.
+Le SSID n'est pas couvert (à régler dans l'interface WWW) ; son offset dans le blob
+n'est pas confirmé.
 
 Accès à l'appareil sans root (l'ACL est perdue à chaque rebranchement USB) :
 
@@ -103,6 +122,7 @@ fonctionnel : ping + telnet (port 23) + WWW (port 80).
 |---|---|
 | `wx3in1ctl.py` | l'outil en ligne de commande |
 | `wx3in1fw_extract.py` | extrait le firmware de l'EXE officiel du configurateur |
+| `wx3in1cfg_gen.py` | génère un blob de config depuis des options CLI (checksum automatique) |
 | `config_example.bin` | exemple anonymisé de config (6144 o, indicatif et mots de passe fictifs) |
 | `NOTES.md` | journal de debug complet (FR), y compris les phases ratées |
 
