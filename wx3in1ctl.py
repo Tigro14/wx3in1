@@ -203,6 +203,11 @@ def cmd_selftest(_):
     fw = b'\x11' * 100  # 4 pages, last one partial -> padded 0xff
     d.upload_firmware(fw)
     assert d.flash[0] == b'\x11' * 32 and d.flash[3] == b'\x11' * 4 + b'\xff' * 28
+    tmp = 'selftest_put.bin'
+    open(tmp, 'wb').write(b'F1XXX\0abc')
+    cmd_put(argparse.Namespace(file=tmp, offset=0, value='F1AB'))
+    assert open(tmp, 'rb').read() == b'F1AB\0\0abc', "put left stale field tail"
+    os.remove(tmp)
     print("selftest OK")
     return 0
 
@@ -314,7 +319,10 @@ def cmd_put(args):
     end = args.offset + len(val)
     if end > len(blob):
         raise SystemExit("value does not fit in blob")
+    old = blob.find(b'\0', args.offset)  # clear old field tail so shorter values don't leave stale chars
     blob[args.offset:end] = val
+    if old > end:
+        blob[end:old] = b'\0' * (old - end)
     open(args.file, 'wb').write(blob)
     print(f"set [{args.offset}:{end}] = {args.value!r} in {args.file}")
     return 0
