@@ -281,30 +281,6 @@ def _fixsum(blob):
     return bytes(b)
 
 
-def _patch_net(blob):
-    b = bytearray(blob)
-    # static IP 192.168.2.2 -> 192.168.1.46, gw/dns 192.168.2.1 -> 192.168.1.1
-    assert b[534:538] == bytes([192,168,2,2]), b[534:538]
-    b[534:538] = bytes([192,168,1,46])
-    for off in (538, 546):
-        assert b[off:off+4] == bytes([192,168,2,1]), (off, b[off:off+4])
-        b[off:off+4] = bytes([192,168,1,1])
-    return bytes(b)
-
-
-def cmd_writenet(args):
-    import shutil
-    shutil.copy(args.file, args.file + ".pre-writenet")
-    blob = _fixsum(_patch_net(open(args.file, 'rb').read()))
-    dev = open_device()
-    dev.write_config(blob)
-    rb = dev.read_config()
-    if rb != blob:
-        raise SystemExit("verify FAILED")
-    print("wrote 6144 bytes (IP 192.168.1.46) verify OK")
-    return 0
-
-
 def cmd_write(args):
     blob = _fixsum(open(args.file, 'rb').read())
     dev = open_device()
@@ -381,9 +357,6 @@ def main():
     p.add_argument('file')
     p.add_argument('--verify', action='store_true')
     p.set_defaults(fn=cmd_write)
-    p = sub.add_parser('writenet', help='write config with IP patched to 192.168.1.46/gw .1.1')
-    p.add_argument('file')
-    p.set_defaults(fn=cmd_writenet)
     p = sub.add_parser('dump')
     p.add_argument('file')
     p.add_argument('--strings', action='store_true')
