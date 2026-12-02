@@ -93,13 +93,13 @@ naprawia.
   powoduje odrzucenie konfiguracji przy starcie: **migają wszystkie diody**. Każdy blob
   poprawiany ręcznie musi ją przeliczyć ponownie (`_fixsum()` w wx3in1ctl.py robi to
   automatycznie przy `write`).
-- Wersja na stronie 6 (`v1.21`); musi odpowiadać wersji firmware, inaczej
+- Wersja pod offsetem 6 (`v1.21`); musi odpowiadać wersji firmware, inaczej
   **migają wszystkie diody** (instrukcja §10.3).
-- Znane pola: strona 6 wersja fw, strony 14 i 106 znak wywoławczy, s. 28 szerokość
-  geograficzna, s. 38 długość geograficzna, s. 53 path, s. 123 passcode APRS-IS,
-  s. 140 serwer APRS-IS, s. 501 NTP, s. 528-552 blok sieciowy (bajt trybu @533:
+- Znane pola (offsety w bajtach): wersja fw 6, znak wywoławczy 14 i 106, szerokość
+  geograficzna 29, długość geograficzna 38, path 53, passcode APRS-IS 123,
+  serwer APRS-IS 140, NTP 501, blok sieciowy 528-552 (bajt trybu @533:
   **0 = statyczne IP, 1 = DHCP**; IP @534, brama @538, maska @542, DNS @546 — ignorowane
-  w trybie DHCP), od s. 1668 użytkownik/hasło/port telnet i WWW.
+  w trybie DHCP), użytkownik/hasło/port telnet i WWW od 1668.
 - Frazy path dla poszczególnych komunikatów powtarzają się co ~116 bajtów od 556.
 - Pozycja GPS: łańcuchy ASCII w formacie APRS `DDMM.MM` pod offsetami 29 (szerokość,
   np. `4908.75N`) i 38 (długość, np. `00013.59E`). Stopnie dziesiętne nie działają:

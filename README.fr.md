@@ -91,12 +91,12 @@ L'appareil ne peut pas être briqué (manuel §10.3) : le mode config USB et la 
   fait rejeter la configuration au démarrage : **toutes les LED clignotent**. Tout blob
   modifié à la main doit le recalculer (`_fixsum()` dans wx3in1ctl.py le fait
   automatiquement avant `write`).
-- Chaîne de version page 6 (`v1.21`) ; elle doit correspondre à la version du firmware,
+- Chaîne de version à l'offset 6 (`v1.21`) ; elle doit correspondre à la version du firmware,
   sinon **toutes les LED clignotent** (manuel §10.3).
-- Champs connus : page 6 version fw, pages 14 & 106 indicatif, p28 latitude, p38 longitude,
-  p53 chemin, p123 passcode APRS-IS, p140 serveur APRS-IS, p501 NTP, p528-552 bloc réseau
+- Champs connus (offsets en octets) : version fw 6, indicatif 14 & 106, latitude 29, longitude 38,
+  chemin 53, passcode APRS-IS 123, serveur APRS-IS 140, NTP 501, bloc réseau 528-552
   (octet de mode @533 : **0 = IP statique, 1 = DHCP** ; IP @534, passerelle @538, masque
-  @542, DNS @546 — ignorés en mode DHCP), p1668+ utilisateur/mot de passe/port telnet et WWW.
+  @542, DNS @546 — ignorés en mode DHCP), utilisateur/mot de passe/port telnet et WWW à partir de 1668.
 - Les chaînes de chemin par message se répètent tous les ~116 octets à partir de 556.
 - Position GPS : chaînes ASCII au format APRS `DDMM.MM` aux offsets 29 (latitude, ex.
   `4908.75N`) et 38 (longitude, ex. `00013.59E`). Les degrés décimaux ne fonctionnent pas :

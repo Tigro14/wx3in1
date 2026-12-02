@@ -86,12 +86,12 @@ a bad application, so a correct re-upload always recovers it.
 - **Bytes 0..1 = checksum: plain u16le sum of bytes 4..6144.** A stale checksum makes
   the device reject the config at boot: **all LEDs blink**. Any hand-patched blob must
   recompute this (`_fixsum()` in wx3in1ctl.py does it automatically on `write`).
-- Version string at page 6 (`v1.21`); it must match the firmware version or **all LEDs
+- Version string at offset 6 (`v1.21`); it must match the firmware version or **all LEDs
   blink** (manual §10.3).
-- Known fields: page 6 fw version, page 14 & 106 callsign, p28 lat, p38 lon, p53 path,
-  p123 APRS-IS passcode, p140 APRS-IS server, p501 NTP, p528-552 network block
+- Known fields (byte offsets): fw version 6, callsign 14 & 106, lat 29, lon 38, path 53,
+  APRS-IS passcode 123, APRS-IS server 140, NTP 501, network block 528-552
   (mode byte @533: **0 = Static IP, 1 = DHCP**; IP @534, gateway @538, mask @542,
-  DNS @546 — ignored when DHCP), p1668+ telnet/WWW user/pass/port.
+  DNS @546 — ignored when DHCP), telnet/WWW user/pass/port from 1668.
 - Per-message path strings repeat every ~116 bytes from 556.
 - GPS position: ASCII strings in APRS `DDMM.MM` format at offsets 29 (latitude, e.g.
   `4908.75N`) and 38 (longitude, e.g. `00013.59E`). Decimal degrees do not work: the dot
