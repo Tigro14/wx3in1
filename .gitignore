@@ -1,8 +1,0 @@
-__pycache__/
-*.bin
-!config_example.bin
-*.hash
-*.exe
-*.pdf
-*.pre-writenet
-*.BAD-shifted
