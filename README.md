@@ -18,6 +18,7 @@ python3 wx3in1ctl.py fwver                     # firmware version (config mode o
 python3 wx3in1ctl.py upload fw.hash            # flash firmware (0xFE pages)
 python3 wx3in1ctl.py dump cfg.bin --strings    # human-readable fields
 python3 wx3in1ctl.py raw 0xfb 0                # send any raw command
+python3 wx3in1fw_extract.py "WX3in1 Mini Configurator.exe"  # pull the firmware out of the EXE
 ```
 
 Device access without root (ACL is lost on every USB replug):
@@ -45,30 +46,16 @@ to return to normal operation.
 ## Firmware
 
 Since v1.11 the firmware blob is **embedded in the configurator EXE** as RT_RCDATA
-resource `#1` (219 136 bytes = 6848 pages of 32). Extraction recipe (pefile):
+resource `#1` (219 136 bytes = 6848 pages of 32). Extract it with the included tool
+(stdlib-only, checks the result against the official reference md5s):
 
-```python
-import pefile
-pe = pefile.PE("WX3in1 Mini Configurator.exe")
-for st in pe.DIRECTORY_ENTRY_RESOURCE.entries:
-    if st.name == "RT_RCDATA" or st.id == 10:
-        for e in st.directory.entries:
-            for lang in e.directory.entries:
-                d = lang.data.struct
-                data = pe.get_data(d.OffsetToData, d.Size)   # <-- OffsetToData, not raw arithmetic
+```
+python3 wx3in1fw_extract.py "WX3in1 Mini Configurator.exe"
+# -> wx3in1mini_fw_v1.21.hash (219136 bytes, md5 27ff070b616c50f2e2aff4e0e3ce17e7)
 ```
 
 Upload = raw write of pages 0..6847 with `0xFE`, **no transformation, no finalize
 command**. Max size 0x3C000 (240 KiB). The blob is encrypted; only the device can apply it.
-
-⚠ **Real-world pitfall (this is what bricked-then-unbricked the device):** extracting the
-resource with a hand-computed offset shifted the blob by **0x60 bytes**. The device
-ACKed all pages and reported "upgrade success", but the shifted encrypted image left the
-application dead at boot (no LED, no traffic). Re-extracting with the exact
-`OffsetToData` and re-flashing fixed it completely. Reference hashes:
-
-- `wx3in1mini_fw_v1.21.hash` md5 `27ff070b616c50f2e2aff4e0e3ce17e7`
-- `wx3in1mini_fw_v1.20.hash` md5 `bec5596dff5d24c8608314a24d2ab5aa`
 
 The device cannot be bricked (manual §10.3): USB config mode and page R/W survive
 a bad application, so a correct re-upload always recovers it.
@@ -112,12 +99,13 @@ herrings unless @533 is set to 0. Verified working: ping + telnet (port 23) + WW
 | File | Description |
 |---|---|
 | `wx3in1ctl.py` | the CLI tool |
+| `wx3in1fw_extract.py` | extracts the firmware blob from the official configurator EXE |
 | `config_example.bin` | anonymized 6144 B config example (fake callsign/password) |
 | `NOTES.md` | full debug journal (FR), incl. the failed/incorrect phases |
 
 Vendor binaries (configurator EXE, manuals, firmware `.hash` blobs) are © Microsat and
-are not redistributed here — download them from Microsat's site and extract the firmware
-with the recipe above (reference md5 given in the Firmware section for verification).
+are not redistributed here — download them from Microsat's site and run them through
+`wx3in1fw_extract.py` (reference md5 given in the Firmware section for verification).
 
 ## Legal
 

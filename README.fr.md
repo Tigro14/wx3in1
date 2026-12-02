@@ -20,6 +20,7 @@ python3 wx3in1ctl.py fwver                     # version du firmware (mode confi
 python3 wx3in1ctl.py upload fw.hash            # flash du firmware (pages 0xFE)
 python3 wx3in1ctl.py dump cfg.bin --strings    # champs lisibles
 python3 wx3in1ctl.py raw 0xfb 0                # envoie n'importe quelle commande brute
+python3 wx3in1fw_extract.py "WX3in1 Mini Configurator.exe"  # extrait le firmware de l'EXE
 ```
 
 Accès à l'appareil sans root (l'ACL est perdue à chaque rebranchement USB) :
@@ -47,31 +48,17 @@ Débranchez l'USB et redémarrez pour revenir au fonctionnement normal.
 ## Firmware
 
 Depuis la v1.11, le firmware est **embarqué dans l'EXE du configurateur** : ressource
-RT_RCDATA nommée `#1` (219 136 octets = 6848 pages de 32). Recette d'extraction (pefile) :
+RT_RCDATA nommée `#1` (219 136 octets = 6848 pages de 32). Extrayez-le avec l'outil
+inclus (bibliothèque standard uniquement, vérifie le résultat contre les md5 officiels) :
 
-```python
-import pefile
-pe = pefile.PE("WX3in1 Mini Configurator.exe")
-for st in pe.DIRECTORY_ENTRY_RESOURCE.entries:
-    if st.name == "RT_RCDATA" or st.id == 10:
-        for e in st.directory.entries:
-            for lang in e.directory.entries:
-                d = lang.data.struct
-                data = pe.get_data(d.OffsetToData, d.Size)   # <-- OffsetToData, pas de calcul manuel
+```
+python3 wx3in1fw_extract.py "WX3in1 Mini Configurator.exe"
+# -> wx3in1mini_fw_v1.21.hash (219136 octets, md5 27ff070b616c50f2e2aff4e0e3ce17e7)
 ```
 
 L'upload = écriture brute des pages 0..6847 en `0xFE`, **sans transformation ni commande
 de finalisation**. Taille maximale 0x3C000 (240 Kio). Le blob est chiffré ; seul
 l'appareil sait l'appliquer.
-
-⚠ **Piège réel (c'est ce qui a « briqué » puis réparé l'appareil)** : une extraction avec
-un offset calculé à la main a décalé le blob de **0x60 octets**. L'appareil a bien ACKé
-toutes les pages et annoncé « upgrade success », mais l'image chiffrée décalée a laissé
-l'application morte au démarrage (aucune LED, aucun trafic réseau). Ré-extraire avec
-l'`OffsetToData` exact et re-flasher a tout réparé. Hachages de référence :
-
-- `wx3in1mini_fw_v1.21.hash` md5 `27ff070b616c50f2e2aff4e0e3ce17e7`
-- `wx3in1mini_fw_v1.20.hash` md5 `bec5596dff5d24c8608314a24d2ab5aa`
 
 L'appareil ne peut pas être briqué (manuel §10.3) : le mode config USB et la lecture/
 écriture de pages survivent à une application défaillante ; un re-upload correct répare toujours.
@@ -115,12 +102,13 @@ fonctionnel : ping + telnet (port 23) + WWW (port 80).
 | Fichier | Description |
 |---|---|
 | `wx3in1ctl.py` | l'outil en ligne de commande |
+| `wx3in1fw_extract.py` | extrait le firmware de l'EXE officiel du configurateur |
 | `config_example.bin` | exemple anonymisé de config (6144 o, indicatif et mots de passe fictifs) |
 | `NOTES.md` | journal de debug complet (FR), y compris les phases ratées |
 
 Les binaires propriétaires (EXE du configurateur, manuels, blobs firmware `.hash`) sont
 © Microsat et ne sont pas redistribués ici — téléchargez-les sur le site de Microsat et
-extrayez le firmware avec la recette ci-dessus (md5 de référence dans la section Firmware).
+passez-les dans `wx3in1fw_extract.py` (md5 de référence dans la section Firmware).
 
 ## Mentions légales
 
