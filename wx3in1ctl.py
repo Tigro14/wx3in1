@@ -34,6 +34,10 @@ READ, WRITE, FLASH, INFO = 0xFC, 0xFD, 0xFE, 0xFB
 FW_MAX = 0x3C000
 
 
+class EndOfEeprom(IOError):
+    """Device answered 0xAA: past the end of this model's EEPROM (Plus = 64 pages)."""
+
+
 class HidDevice:
     def __init__(self, path):
         self.path = path
@@ -58,6 +62,8 @@ class HidDevice:
         req = bytes([READ]) + struct.pack('<H', page) + b'\x00' * 61
         self._frame(req)
         rep = self._recv()
+        if rep[0] == 0xAA:
+            raise EndOfEeprom(f"page {page}: end of EEPROM")
         if rep[0] != READ:
             raise IOError(f"page {page}: bad response marker 0x{rep[0]:02x}")
         data = rep[3:3 + PSIZE]
@@ -80,10 +86,8 @@ class HidDevice:
         for p in range(NPAGES):
             try:
                 out += self.read_page(p)
-            except IOError as e:
-                if '0xaa' in str(e):  # end of this model's EEPROM (Plus=64 pages)
-                    return out
-                raise
+            except EndOfEeprom:  # end of this model's EEPROM (Plus=64 pages)
+                return out
         return out
 
     def flash_version(self):
@@ -190,6 +194,14 @@ def cmd_selftest(_):
     assert rep[0] == READ and rep[1:3] == struct.pack('<H', 5)
     assert rep[35:37] == struct.pack('<H', sum(rep[3:35]) & 0xFFFF), "checksum placement wrong"
     assert d.read_config() == d.cfg, "read_config mismatch"
+
+    class FakeDev64(FakeDev):  # Plus 1.0: 64 pages, answers 0xAA past the end
+        def _recv(self, timeout=2.0):
+            if self.last[0] == READ and struct.unpack_from('<H', self.last, 1)[0] >= 64:
+                return bytes([0xAA]) + b'\x00' * 63
+            return FakeDev._recv(self, timeout)
+
+    assert len(FakeDev64().read_config()) == 64 * PSIZE, "Plus read stop mismatch"
     new = bytes(((255 - (i * 3)) & 0xFF) for i in range(CONFIG_SIZE))
     d.write_config(new)
     assert d.cfg == new, "write_config mismatch"
