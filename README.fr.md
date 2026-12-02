@@ -53,10 +53,11 @@ sudo setfacl -m u:<utilisateur>:rw /dev/hidrawN
 clignote). L'appareil ne fonctionne pas normalement tant que l'USB est branché.
 Débranchez l'USB et redémarrez pour revenir au fonctionnement normal.
 
-## Protocole USB-HID
+## Protocole USB-HID (vérifié sur Mini et Plus 1.0)
 
-- USB `0483:A04B` « Microsat WX3in1 Mini Digipeater ». Rapports HID de 64 octets, sans report ID.
-- EEPROM de configuration = 192 pages × 32 octets = 6144 octets.
+- USB : Mini `0483:A04B` « Microsat WX3in1 Mini Digipeater », Plus 1.0 `0483:A04C`,
+  Plus 2.0 `0483:A124`. Rapports HID de 64 octets, sans report ID.
+- EEPROM de configuration = pages de 32 octets : Mini 192 pages = 6144 octets, Plus 1.0 64 pages = 2048 octets.
 
 | Opération | Requête | Réponse |
 |---|---|---|
@@ -65,7 +66,7 @@ Débranchez l'USB et redémarrez pour revenir au fonctionnement normal.
 | Écriture flash firmware | `0xFE, page u16le, 32 octets, somme u16le` | ACK `0xFE` |
 | Version firmware | `0xFB` | `0xFB, u32le version×100` (mode config → `121` = v1.21) |
 
-## Firmware
+## Firmware (Mini)
 
 Depuis la v1.11, le firmware est **embarqué dans l'EXE du configurateur** : ressource
 RT_RCDATA nommée `#1` (219 136 octets = 6848 pages de 32). Extrayez-le avec l'outil
@@ -83,7 +84,7 @@ l'appareil sait l'appliquer.
 L'appareil ne peut pas être briqué (manuel §10.3) : le mode config USB et la lecture/
 écriture de pages survivent à une application défaillante ; un re-upload correct répare toujours.
 
-## Structure du blob de configuration (6144 octets)
+## Structure du blob de configuration — Mini (6144 octets)
 
 - **Octets 0..1 = checksum : somme simple (u16le) des octets 4..6144.** Un checksum périmé
   fait rejeter la configuration au démarrage : **toutes les LED clignotent**. Tout blob
@@ -101,7 +102,7 @@ L'appareil ne peut pas être briqué (manuel §10.3) : le mode config USB et la 
   le point doit séparer les minutes de leurs centièmes (`49.1458°` → `4908.75N`, sinon
   l'appareil réinterprète les chiffres et renvoie une valeur ×100).
 
-## Diagnostic par les LED
+## Diagnostic par les LED (observé sur Mini)
 
 | État des LED | Signification |
 |---|---|
@@ -109,7 +110,7 @@ L'appareil ne peut pas être briqué (manuel §10.3) : le mode config USB et la 
 | Toutes les LED clignotent | config rejetée : version fw/config incohérente ou checksum d'en-tête périmé |
 | Rouge Power seule, rien d'autre, aucune énumération USB | matériel (alimentation / pile RTC en court-circuit) — vérifier d'abord le 3,3 V |
 
-## Étude de cas : « appareil invisible » avec la config d'usine
+## Étude de cas : « appareil invisible » avec la config d'usine (Mini)
 
 La configuration d'usine contient une IP statique `192.168.2.2/24`, *mais* l'octet de mode
 @533 vaut 1 = **DHCP** : sur un LAN en `192.168.1.0/24`, l'appareil prend donc simplement

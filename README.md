@@ -50,10 +50,11 @@ sudo setfacl -m u:<user>:rw /dev/hidrawN
 The device does not run normally while USB is connected. Unplug USB and power-cycle
 to return to normal operation.
 
-## USB-HID protocol
+## USB-HID protocol (verified on Mini and Plus 1.0)
 
-- USB `0483:A04B` "Microsat WX3in1 Mini Digipeater". 64-byte HID reports, no report ID.
-- Config EEPROM = 192 pages × 32 bytes = 6144 bytes.
+- USB: Mini `0483:A04B` "Microsat WX3in1 Mini Digipeater", Plus 1.0 `0483:A04C`,
+  Plus 2.0 `0483:A124`. 64-byte HID reports, no report ID.
+- Config EEPROM = 32-byte pages: Mini 192 pages = 6144 bytes, Plus 1.0 64 pages = 2048 bytes.
 
 | Operation | Request | Reply |
 |---|---|---|
@@ -62,7 +63,7 @@ to return to normal operation.
 | Write firmware flash | `0xFE, page u16le, 32 bytes, u16le sum` | ACK `0xFE` |
 | Firmware version | `0xFB` | `0xFB, u32le version×100` (config mode → `121` = v1.21) |
 
-## Firmware
+## Firmware (Mini)
 
 Since v1.11 the firmware blob is **embedded in the configurator EXE** as RT_RCDATA
 resource `#1` (219 136 bytes = 6848 pages of 32). Extract it with the included tool
@@ -79,7 +80,7 @@ command**. Max size 0x3C000 (240 KiB). The blob is encrypted; only the device ca
 The device cannot be bricked (manual §10.3): USB config mode and page R/W survive
 a bad application, so a correct re-upload always recovers it.
 
-## Config blob layout (6144 bytes)
+## Config blob layout — Mini (6144 bytes)
 
 - **Bytes 0..1 = checksum: plain u16le sum of bytes 4..6144.** A stale checksum makes
   the device reject the config at boot: **all LEDs blink**. Any hand-patched blob must
@@ -96,7 +97,7 @@ a bad application, so a correct re-upload always recovers it.
   must separate minutes from their hundredths (`49.1458°` → `4908.75N`, otherwise the
   device re-reads the digits and gives back a ×100 value).
 
-## LED diagnostic
+## LED diagnostic (observed on Mini)
 
 | LED state | Meaning |
 |---|---|
@@ -104,7 +105,7 @@ a bad application, so a correct re-upload always recovers it.
 | All LEDs blinking | config rejected: fw/config version mismatch or stale header checksum |
 | Red power only, nothing else, no USB enum | hardware (supply/RTC battery short) — check 3.3 V rail first |
 
-## Case study: "invisible device" after factory config
+## Case study: "invisible device" after factory config (Mini)
 
 The factory config ships with `192.168.2.2/24` static *but* mode byte @533 = 1 = **DHCP**,
 so on a `192.168.1.0/24` LAN the device simply takes a DHCP lease and is found via the
