@@ -63,9 +63,9 @@ def aprs_coord(value, kind):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("-b", "--base", required=True,
+    ap.add_argument("-b", "--base",
                     help="base 6144-byte blob (device read or config_example.bin)")
-    ap.add_argument("-o", "--output", required=True)
+    ap.add_argument("-o", "--output", help="output blob")
     ap.add_argument("--callsign", help="up to 5 chars A-Z0-9")
     ap.add_argument("--ssid", help="not supported yet (offset not confirmed)")
     ap.add_argument("--lat", help="decimal degrees or DDMM.MM+N")
@@ -81,7 +81,24 @@ def main():
     ap.add_argument("--dns", help="DNS server")
     ap.add_argument("--www-pass", help="WWW password, max 10 chars")
     ap.add_argument("--telnet-pass", help="telnet password, max 10 chars")
+    ap.add_argument("--selftest", action="store_true", help="check coordinate conversion and exit")
     args = ap.parse_args()
+
+    if args.selftest:
+        assert aprs_coord("49.1458", "lat") == "4908.75N"
+        assert aprs_coord("-0.2265", "lon") == "00013.59W"
+        assert aprs_coord("4908.75N", "lat") == "4908.75N"
+        assert aprs_coord("89.99999", "lat") == "9000.00N"  # minutes roll over to the degree
+        try:
+            aprs_coord("12345.67N", "lat")
+            raise AssertionError("oversize coordinate accepted")
+        except SystemExit:
+            pass
+        print("selftest OK")
+        return
+
+    if not args.base or not args.output:
+        ap.error("-b and -o are required")
 
     b = bytearray(open(args.base, "rb").read())
     if len(b) == 6144:
