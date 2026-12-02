@@ -23,7 +23,9 @@ usage:
   wx3in1ctl.py puti  config.bin <offset> <value> [8|16|32]
   wx3in1ctl.py raw   <cmd> <arg>                      # debug: one HID exchange
 """
-import argparse, os, re, select, struct, sys
+import argparse, hashlib, os, re, select, struct, sys
+
+from wx3in1fw_extract import KNOWN_MD5
 
 VID, PID = 0x0483, 0xA04B
 NPAGES, PSIZE = 0xC0, 32
@@ -221,6 +223,15 @@ def cmd_fwver(_):
 
 def cmd_upload(args):
     blob = open(args.file, 'rb').read()
+    md5 = hashlib.md5(blob).hexdigest()
+    if md5 not in KNOWN_MD5 and not args.yes:
+        print(f"WARNING: md5 {md5} is not an official firmware image.")
+        try:
+            ok = input("flash it anyway? [y/N] ").strip().lower() == 'y'
+        except EOFError:
+            raise SystemExit("aborted: unknown md5 and no terminal to confirm (use --yes)")
+        if not ok:
+            raise SystemExit("aborted")
     dev = open_device()
     def prog(done, total):
         if done % 256 == 0 or done == total:
@@ -383,6 +394,7 @@ def main():
     sub.add_parser('fwver', help='query device firmware version').set_defaults(fn=cmd_fwver)
     p = sub.add_parser('upload', help='upload firmware (.hash)')
     p.add_argument('file')
+    p.add_argument('--yes', action='store_true', help="skip confirmation for unknown-md5 files")
     p.set_defaults(fn=cmd_upload)
     sub.add_parser('selftest').set_defaults(fn=cmd_selftest)
     args = ap.parse_args()

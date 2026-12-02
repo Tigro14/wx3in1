@@ -10,9 +10,10 @@ import hashlib
 import struct
 
 # known-good reference blobs (md5 of the extracted firmware)
-KNOWN = {
+KNOWN_MD5 = {
     "27ff070b616c50f2e2aff4e0e3ce17e7": "v1.21",
     "bec5596dff5d24c8608314a24d2ab5aa": "v1.20",
+    "064df124585fcf030e6f690128fa88f5": "wx3in1plus v1.41",
 }
 
 RT_RCDATA = 10
@@ -74,7 +75,7 @@ def main():
 
     blob = extract_firmware(open(args.exe, "rb").read())
     md5 = hashlib.md5(blob).hexdigest()
-    ver = KNOWN.get(md5)
+    ver = KNOWN_MD5.get(md5)
     out = args.output or ("wx3in1mini_fw_%s.hash" % ver if ver else "firmware.hash")
     open(out, "wb").write(blob)
     print(f"{out}: {len(blob)} bytes, md5 {md5}")
