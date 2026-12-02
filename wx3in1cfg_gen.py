@@ -67,7 +67,6 @@ def main():
                     help="base 6144-byte blob (device read or config_example.bin)")
     ap.add_argument("-o", "--output", help="output blob")
     ap.add_argument("--callsign", help="up to 5 chars A-Z0-9")
-    ap.add_argument("--ssid", help="not supported yet (offset not confirmed)")
     ap.add_argument("--lat", help="decimal degrees or DDMM.MM+N")
     ap.add_argument("--lon", help="decimal degrees or DDDMM.MM+E")
     ap.add_argument("--passcode", help="APRS-IS passcode, 5 digits")
@@ -112,9 +111,6 @@ def main():
         cs = args.callsign.upper()
         set_text(b, OFF_CALL1, 5, cs, r"[A-Z0-9]{1,5}")
         set_text(b, OFF_CALL2, 5, cs, r"[A-Z0-9]{1,5}")
-    if args.ssid is not None:
-        raise SystemExit("--ssid is not supported yet: its blob offset is not "
-                         "confirmed; set it in the WWW UI instead")
     if args.lat:
         set_text(b, OFF_LAT, 8, aprs_coord(args.lat, "lat"), r"[\d.]{7}[NS]")
     if args.lon:
